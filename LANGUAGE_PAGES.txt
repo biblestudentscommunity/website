@@ -1,0 +1,23 @@
+21 LANGUAGE PAGES
+
+Arabic — العربية: ar/index.html
+Bulgarian — Български: bg/index.html
+Croatian — Hrvatski: hr/index.html
+English: index.html
+French — Français: fr/index.html
+German — Deutsch: de/index.html
+Hindi — हिन्दी: hi/index.html
+Hungarian — Magyar: hu/index.html
+Italian — Italiano: it/index.html
+Kannada — ಕನ್ನಡ: kn/index.html
+Korean — 한국어: ko/index.html
+Lithuanian — Lietuvių: lt/index.html
+Malayalam — മലയാളം: ml/index.html
+Polish — Polski: pl/index.html
+Portuguese — Português: pt/index.html
+Romanian — Română: ro/index.html
+Russian — Русский: ru/index.html
+Spanish — Español: es/index.html
+Tamil — தமிழ்: ta/index.html
+Telugu — తెలుగు: te/index.html
+Ukrainian — Українська: uk/index.html

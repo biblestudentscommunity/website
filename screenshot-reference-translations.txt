@@ -1,0 +1,16 @@
+VISIBLE LABELS FROM THE USER-SUPPLIED BIBLE RESOURCES REFERENCE SCREENSHOTS
+
+English label                     Tamil rendering
+Bible Resources                   பைபிள் வளங்கள்
+Latest Audio Sermons              அண்மைய ஒலிப்பதிவுப் பிரசங்கங்கள்
+Latest FAQ - Bible Questions      வேதாகமக் கேள்விகள் — அடிக்கடி கேட்கப்படுபவை
+Latest Videos                     அண்மைய காணொளிகள்
+Featured Videos                   சிறப்புக் காணொளிகள்
+View All                          அனைத்தையும் காண்க
+
+The screenshots show these homepage labels and a language menu. They do not provide the complete content, audio, video URLs, FAQ answers, or destination pages. These Tamil labels are therefore a translation reference, not active resource pages in the Nithra Matrimony guide.
+
+Language names visible in the menu (Tamil equivalents):
+Arabic — அரபு; Bulgarian — பல்கேரியன்; Croatian — குரோஷியன்; English — ஆங்கிலம்; French — பிரெஞ்சு; German — ஜெர்மன்; Hindi — இந்தி; Hungarian — ஹங்கேரியன்; Italian — இத்தாலியன்; Kannada — கன்னடம்; Korean — கொரியன்; Lithuanian — லிதுவேனியன்; Malayalam — மலையாளம்; Polish — போலிஷ்; Portuguese — போர்த்துகீசியம்; Romanian — ருமேனியன்; Russian — ரஷ்யன்; Spanish — ஸ்பானிஷ்; Tamil — தமிழ்; Telugu — தெலுங்கு; Ukrainian — உக்ரைனியன்.
+
+Only English and Tamil are implemented as complete languages on the current Nithra Matrimony guide, as previously specified.
