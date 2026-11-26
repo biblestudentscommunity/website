@@ -52,14 +52,13 @@ const LANGUAGE_STORAGE_KEY = "bibleStudentsCommunityLanguage";
   };
   if (year) year.textContent = String(new Date().getFullYear());
 
-  // Language selection: first visit opens the dialog; closing keeps the current page language.
-  let savedLanguage = "";
-  try { savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) || ""; } catch (_error) { /* Storage may be unavailable. */ }
-  if (currentLang === "en" && savedLanguage && savedLanguage !== "en" && languagePages[savedLanguage]) {
-    window.location.replace(languagePages[savedLanguage]);
-    return;
-  }
-  if (currentLang !== "en") storeLanguage(currentLang);
+  // Language selection: show the chooser as soon as a new browsing session opens the site.
+  // English is selected by default. The session flag prevents the chooser from reopening
+  // while the visitor moves between the separate language pages in the same tab.
+  const LANGUAGE_DIALOG_SESSION_KEY = "bibleStudentsCommunityLanguageDialogShown";
+  let dialogAlreadyShown = false;
+  try { dialogAlreadyShown = sessionStorage.getItem(LANGUAGE_DIALOG_SESSION_KEY) === "1"; }
+  catch (_error) { /* Session storage may be unavailable. */ }
   if (headerLanguage) {
     headerLanguage.value = pagePath(currentLang);
     headerLanguage.addEventListener("change", () => {
@@ -67,25 +66,36 @@ const LANGUAGE_STORAGE_KEY = "bibleStudentsCommunityLanguage";
       navigateLanguage(selected);
     });
   }
-  if (!savedLanguage && languageDialog && typeof languageDialog.showModal === "function") {
+  const markDialogShown = () => {
+    try { sessionStorage.setItem(LANGUAGE_DIALOG_SESSION_KEY, "1"); }
+    catch (_error) { /* Session storage may be unavailable. */ }
+  };
+  const closeChooserInEnglish = () => {
+    markDialogShown();
+    storeLanguage("en");
+    if (currentLang !== "en") {
+      window.location.assign(pagePath("en"));
+      return;
+    }
+    languageDialog?.close();
+  };
+  if (!dialogAlreadyShown && languageDialog && typeof languageDialog.showModal === "function") {
     if (dialogLanguage) dialogLanguage.value = pagePath("en");
+    markDialogShown();
     languageDialog.showModal();
-  } else {
-    storeLanguage(currentLang);
+  } else if (!dialogAlreadyShown) {
+    markDialogShown();
+    storeLanguage("en");
   }
   document.getElementById("language-continue")?.addEventListener("click", () => {
     const selected = dialogLanguage?.selectedOptions[0]?.dataset.lang || "en";
+    markDialogShown();
     navigateLanguage(selected);
   });
-  document.getElementById("language-english")?.addEventListener("click", () => navigateLanguage("en"));
-  document.getElementById("language-close")?.addEventListener("click", () => {
-    storeLanguage(currentLang);
-    languageDialog?.close();
-  });
+  document.getElementById("language-close")?.addEventListener("click", closeChooserInEnglish);
   languageDialog?.addEventListener("cancel", (event) => {
     event.preventDefault();
-    storeLanguage(currentLang);
-    languageDialog.close();
+    closeChooserInEnglish();
   });
 
   // Mobile navigation.

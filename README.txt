@@ -63,3 +63,12 @@ HOSTING
 - Upload the complete folder without changing its structure.
 - The language pages must remain in their language-code folders, with the shared styles.css, script.js and assets/ directory at the root.
 - Serve the site from an HTTPS web host for reliable YouTube embedding and browser media features. Opening the HTML directly as file:// may restrict some browser functionality.
+
+
+LATEST UPDATE
+- Donation-purpose text is included directly in every language page's HTML, separately from PayPal's hosted checkout metadata.
+- The donation explanation uses the full available card width and reflows on mobile screens.
+- The language chooser opens on a new tab/session, with English selected by default. Closing it continues in English.
+- The chooser does not reopen while the visitor navigates between language pages in the same tab.
+- Language names in the selectors use a normal hyphen separator.
+- The PayPal Hosted Button remains embedded using the supplied client ID and Hosted Button ID. Test the live checkout after deploying to HTTPS.
