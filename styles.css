@@ -115,7 +115,14 @@ img { display: block; max-width: 100%; }
 .video-placeholder small { color: #a9a8b1; font-size: 12px; }
 .play-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 12px rgba(255,217,0,.12); }
 .play-icon svg { width: 28px; height: 28px; fill: var(--black); margin-left: 3px; }
-.video-player, .video-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-player { position: absolute; inset: 0; width: 100%; height: 100%; }
+.video-player > div, .video-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-placeholder[hidden] { display: none !important; }
+.video-frame { min-height: 200px; }
+.video-sound-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 5px 0; padding: 10px 15px; border: 1px solid rgba(255,217,0,.55); border-radius: 999px; color: var(--yellow); background: rgba(255,217,0,.09); font: inherit; font-size: 12px; font-weight: 850; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.video-sound-button:hover { background: rgba(255,217,0,.17); transform: translateY(-1px); }
+.video-sound-button:focus-visible { outline: 3px solid rgba(255,217,0,.4); outline-offset: 3px; }
+.video-sound-button[hidden] { display: none !important; }
 .video-card-bottom { padding: 11px 5px 0; color: #a5a4ad; font-size: 11px; }
 
 /* Registration steps */

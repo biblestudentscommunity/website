@@ -1,8 +1,11 @@
 /* BIBLE STUDENTS COMMUNITY — MULTILINGUAL SITE SETTINGS
-   Replace YOUTUBE_VIDEO with an 11-character YouTube ID or full URL.
-   Add a secure PayPal URL to PAYPAL_URL when it is ready.
-   Every language has a separate static page; language preference is remembered. */
-const YOUTUBE_VIDEO = "REPLACE_WITH_YOUTUBE_VIDEO_ID";
+   Tamil pages use the Tamil guide; every other language uses the common English guide.
+   The player starts when it enters view, begins at 60% volume, and keeps YouTube controls.
+   Add a secure PayPal URL to PAYPAL_URL when it is ready. */
+const YOUTUBE_VIDEO_IDS = Object.freeze({
+  default: "pETYE1Tv77M",
+  ta: "s4yckg6ec38"
+});
 const PAYPAL_URL = "";
 const LANGUAGE_STORAGE_KEY = "bibleStudentsCommunityLanguage";
 
@@ -103,37 +106,216 @@ const LANGUAGE_STORAGE_KEY = "bibleStudentsCommunityLanguage";
     });
   }
 
-  // YouTube: accepts an ID or a supported YouTube URL.
-  function getYouTubeId(value) {
-    const input = String(value || "").trim();
-    if (!input || input.includes("REPLACE_WITH")) return "";
-    if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
-    try {
-      const url = new URL(input);
-      const host = url.hostname.replace(/^www\./, "");
-      if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
-      if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtube-nocookie.com") {
-        const value = url.searchParams.get("v");
-        if (value) return value;
-        const parts = url.pathname.split("/").filter(Boolean);
-        const i = parts.findIndex((part) => ["embed", "shorts", "live"].includes(part));
-        if (i >= 0) return parts[i + 1] || "";
+  // YouTube player: load on approach, play when visible, pause when scrolled away.
+  // A browser may block unmuted autoplay. In that case, fall back to muted autoplay
+  // and offer a small, translated sound button; YouTube's own volume/fullscreen controls stay enabled.
+  const selectedVideoId = currentLang === "ta" ? YOUTUBE_VIDEO_IDS.ta : YOUTUBE_VIDEO_IDS.default;
+  const videoFrame = document.getElementById("video-frame");
+  const youtubePlayerMount = document.getElementById("youtube-player");
+  const videoPlaceholder = document.getElementById("video-placeholder");
+  const soundButton = document.getElementById("video-sound-button");
+  const soundButtonLabels = {
+    ar: "تشغيل الصوت · 60٪", bg: "Включи звука · 60%", hr: "Uključi zvuk · 60%",
+    en: "Enable sound · 60%", fr: "Activer le son · 60 %", de: "Ton einschalten · 60 %",
+    hi: "आवाज़ चालू करें · 60%", hu: "Hang bekapcsolása · 60%", it: "Attiva audio · 60%",
+    kn: "ಧ್ವನಿಯನ್ನು ಆನ್ ಮಾಡಿ · 60%", ko: "소리 켜기 · 60%", lt: "Įjungti garsą · 60 %",
+    ml: "ശബ്ദം ഓണാക്കുക · 60%", pl: "Włącz dźwięk · 60%", pt: "Ativar som · 60%",
+    ro: "Activează sunetul · 60%", ru: "Включить звук · 60%", es: "Activar sonido · 60%",
+    ta: "ஒலியை இயக்கவும் · 60%", te: "ధ్వనిని ఆన్ చేయండి · 60%", uk: "Увімкнути звук · 60%"
+  };
+
+  if (selectedVideoId && videoFrame && youtubePlayerMount) {
+    let player = null;
+    let apiPromise = null;
+    let playerCreating = false;
+    let inView = false;
+    let userPaused = false;
+    let pauseRequestedByScroll = false;
+    let mutedFallbackActive = false;
+    let mutedFallbackAttempted = false;
+
+    if (soundButton) soundButton.textContent = soundButtonLabels[currentLang] || soundButtonLabels.en;
+
+    function loadYouTubeAPI() {
+      if (window.YT && typeof window.YT.Player === "function") return Promise.resolve(window.YT);
+      if (apiPromise) return apiPromise;
+
+      apiPromise = new Promise((resolve, reject) => {
+        const previousReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          if (typeof previousReady === "function") {
+            try { previousReady(); } catch (_error) { /* Do not block this player. */ }
+          }
+          resolve(window.YT);
+        };
+
+        let apiScript = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+        if (!apiScript) {
+          apiScript = document.createElement("script");
+          apiScript.src = "https://www.youtube.com/iframe_api";
+          apiScript.async = true;
+          apiScript.onerror = () => {
+            apiScript.remove();
+            apiPromise = null;
+            reject(new Error("The YouTube player could not be loaded."));
+          };
+          document.head.appendChild(apiScript);
+        }
+      });
+      return apiPromise;
+    }
+
+    function beginPlayback() {
+      if (!player || userPaused || !inView) return;
+      try {
+        // Do not reset mute or volume here: a viewer's own YouTube control choices
+        // should be respected when playback resumes after scrolling away and back.
+        player.playVideo();
+      } catch (_error) {
+        // Native YouTube controls remain available if scripted playback is unavailable.
       }
-    } catch (_error) { /* Keep the placeholder for invalid values. */ }
-    return "";
-  }
-  const youtubeId = getYouTubeId(YOUTUBE_VIDEO);
-  const videoPlayer = document.getElementById("video-player");
-  if (youtubeId && videoPlayer) {
-    const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}?rel=0&modestbranding=1`;
-    iframe.title = "Bible Students Community — Nithra Matrimony guide";
-    iframe.loading = "lazy";
-    iframe.referrerPolicy = "strict-origin-when-cross-origin";
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-    iframe.allowFullscreen = true;
-    videoPlayer.appendChild(iframe);
-    document.getElementById("video-placeholder")?.setAttribute("hidden", "hidden");
+    }
+
+    async function createPlayerWhenNeeded() {
+      if (player || playerCreating || !inView) return;
+      playerCreating = true;
+      try {
+        await loadYouTubeAPI();
+        if (!inView || player) {
+          playerCreating = false;
+          return;
+        }
+
+        const playerVars = {
+          autoplay: 0,
+          controls: 1,
+          enablejsapi: 1,
+          fs: 1,
+          iv_load_policy: 3,
+          playsinline: 1,
+          rel: 0
+        };
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          playerVars.origin = location.origin;
+        }
+
+        player = new window.YT.Player("youtube-player", {
+          width: "100%",
+          height: "100%",
+          videoId: selectedVideoId,
+          playerVars,
+          events: {
+            onReady: (event) => {
+              playerCreating = false;
+              const activePlayer = event.target;
+              activePlayer.setVolume(60);
+              activePlayer.unMute();
+              const iframe = activePlayer.getIframe();
+              iframe.title = currentLang === "ta"
+                ? "வேதமாணவர் சமூகத்தின் நித்ரா மேட்ரிமோனி பதிவு வழிகாட்டுக் காணொளி"
+                : "Bible Students Community — Nithra Matrimony registration guide";
+              iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+              iframe.setAttribute("allowfullscreen", "");
+              if (videoPlaceholder) videoPlaceholder.hidden = true;
+              if (inView && !userPaused) beginPlayback();
+            },
+            onStateChange: (event) => {
+              const states = window.YT && window.YT.PlayerState;
+              if (!states) return;
+              if (event.data === states.PLAYING) {
+                userPaused = false;
+                if (player && !player.isMuted()) {
+                  mutedFallbackActive = false;
+                  if (soundButton) soundButton.hidden = true;
+                }
+              } else if (event.data === states.PAUSED) {
+                if (pauseRequestedByScroll) pauseRequestedByScroll = false;
+                else userPaused = true;
+              }
+            },
+            onAutoplayBlocked: () => {
+              if (!player || mutedFallbackAttempted) return;
+              mutedFallbackAttempted = true;
+              mutedFallbackActive = true;
+              try {
+                player.mute();
+                player.setVolume(60);
+                player.playVideo();
+              } catch (_error) { /* The visitor can use the native play control. */ }
+              if (soundButton) soundButton.hidden = false;
+            },
+            onError: () => {
+              playerCreating = false;
+              if (videoPlaceholder) videoPlaceholder.hidden = false;
+              const small = videoPlaceholder?.querySelector("small");
+              if (small) small.textContent = currentLang === "ta"
+                ? "காணொளியை ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்."
+                : "The video could not be loaded. Please try again later.";
+              if (soundButton) soundButton.hidden = true;
+            }
+          }
+        });
+      } catch (_error) {
+        playerCreating = false;
+        apiPromise = null;
+        const small = videoPlaceholder?.querySelector("small");
+        if (small) small.textContent = currentLang === "ta"
+          ? "YouTube காணொளியை ஏற்ற முடியவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்."
+          : "The YouTube player could not load. Please check your connection.";
+      }
+    }
+
+    if (soundButton) {
+      soundButton.addEventListener("click", () => {
+        if (!player) return;
+        try {
+          player.unMute();
+          player.setVolume(60);
+          player.playVideo();
+          mutedFallbackActive = false;
+          soundButton.hidden = true;
+        } catch (_error) {
+          // Leave the button visible so the visitor can retry.
+        }
+      });
+    }
+
+    if ("IntersectionObserver" in window) {
+      const videoObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target !== videoFrame) continue;
+          const nowInView = entry.isIntersecting && entry.intersectionRatio >= 0.45;
+          if (nowInView && !inView) {
+            inView = true;
+            if (player) beginPlayback();
+            else createPlayerWhenNeeded();
+          } else if (!nowInView && inView) {
+            inView = false;
+            if (player) {
+              const state = player.getPlayerState();
+              const states = window.YT && window.YT.PlayerState;
+              if (states && (state === states.PLAYING || state === states.BUFFERING)) {
+                pauseRequestedByScroll = true;
+                player.pauseVideo();
+              }
+            }
+          }
+        }
+      }, { threshold: [0, 0.2, 0.45, 0.7] });
+      videoObserver.observe(videoFrame);
+    } else {
+      // Older browsers still get the player and its normal controls, without scroll autoplay.
+      const manualStart = document.createElement("button");
+      manualStart.className = "video-sound-button";
+      manualStart.type = "button";
+      manualStart.textContent = currentLang === "ta" ? "காணொளியை இயக்கவும்" : "Load video";
+      videoFrame.insertAdjacentElement("afterend", manualStart);
+      manualStart.addEventListener("click", () => {
+        inView = true;
+        createPlayerWhenNeeded();
+        manualStart.remove();
+      });
+    }
   }
 
   // PayPal link remains inactive until the owner adds a valid HTTPS PayPal URL.
