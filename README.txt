@@ -47,7 +47,7 @@ VIDEO BEHAVIOUR
 
 CUSTOMIZE
 - The video IDs and language-specific selection are configured at the top of script.js in YOUTUBE_VIDEO_IDS.
-- Add a secure PayPal.com or PayPal.me URL to PAYPAL_URL in script.js to activate the donation link. Until then, the donation link remains inactive.
+- The donation card uses the PayPal Hosted Button supplied by the site owner. The SDK client ID and hosted button ID are configured at the top of script.js; the hosted button is rendered automatically on all 21 language pages. Do not add another copy of the PayPal SDK script to the HTML.
 
 ASSETS
 - Supplied Nithra screenshots and logos are in assets/.
@@ -56,7 +56,7 @@ ASSETS
 IMPORTANT CONTENT NOTES
 - The app's exact option names Christianity and Bible Student are retained in English to help users match the fields.
 - Russell's marriage reference is described as Study XII in The New Creation, Volume VI of Studies in the Scriptures; it is a written study, not a sermon quotation.
-- The website is an independent community information page, not an official Nithra Matrimony website. It does not collect profiles, personal details or payments.
+- The website is an independent community information page, not an official Nithra Matrimony website. It does not collect profiles or payment details. Voluntary donations, if made, are processed by PayPal; Nithra registration and subscription payments must use the official Nithra app.
 - The translations are carefully drafted for clear, respectful written use. For publication, have a fluent speaker familiar with Bible Students terminology review theological wording, especially ecclesia/congregation terms.
 
 HOSTING

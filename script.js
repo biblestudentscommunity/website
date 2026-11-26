@@ -1,12 +1,13 @@
 /* BIBLE STUDENTS COMMUNITY — MULTILINGUAL SITE SETTINGS
    Tamil pages use the Tamil guide; every other language uses the common English guide.
    The player starts when it enters view, begins at 60% volume, and keeps YouTube controls.
-   Add a secure PayPal URL to PAYPAL_URL when it is ready. */
+   Donation checkout uses the PayPal Hosted Button configured by the site owner. */
 const YOUTUBE_VIDEO_IDS = Object.freeze({
   default: "pETYE1Tv77M",
   ta: "s4yckg6ec38"
 });
-const PAYPAL_URL = "";
+const PAYPAL_SDK_URL = "https://www.paypal.com/sdk/js?client-id=BAAW6pYK33xE6rQl5XS4UYBr9cYiCdu6NQuC4xMMwGz-Vzc0w6Mgakso60Lf__vm-ABLLW9ZcJsnGuaRSU&components=hosted-buttons&disable-funding=venmo&currency=USD";
+const PAYPAL_HOSTED_BUTTON_ID = "LSA6P5EJZY3ZN";
 const LANGUAGE_STORAGE_KEY = "bibleStudentsCommunityLanguage";
 
 (() => {
@@ -318,26 +319,77 @@ const LANGUAGE_STORAGE_KEY = "bibleStudentsCommunityLanguage";
     }
   }
 
-  // PayPal link remains inactive until the owner adds a valid HTTPS PayPal URL.
-  const paypalLink = document.getElementById("paypal-link");
-  if (paypalLink) {
-    const configured = String(PAYPAL_URL || "").trim();
-    let safeUrl = "";
-    try {
-      const parsed = new URL(configured);
-      if (parsed.protocol === "https:" && /(^|\.)paypal\.(com|me)$/i.test(parsed.hostname)) safeUrl = parsed.href;
-    } catch (_error) { /* Keep disabled. */ }
-    if (safeUrl) {
-      paypalLink.href = safeUrl;
-      paypalLink.target = "_blank";
-      paypalLink.rel = "noopener noreferrer";
-      paypalLink.classList.remove("is-unconfigured");
-      paypalLink.removeAttribute("aria-disabled");
+  // PayPal Hosted Button: the official SDK is loaded once, then the owner's saved
+  // Hosted Button is rendered in the donation card on every language page.
+  const paypalContainerId = `paypal-container-${PAYPAL_HOSTED_BUTTON_ID}`;
+  const paypalContainer = document.getElementById(paypalContainerId);
+  const paypalHint = document.getElementById("paypal-hint");
+  const paypalMessages = {
+    ar: { ready: "تُعالَج المدفوعات الآمنة عبر PayPal.", error: "تعذّر تحميل زر PayPal. يرجى تحديث الصفحة والمحاولة مرة أخرى." },
+    bg: { ready: "Сигурното плащане се обработва чрез PayPal.", error: "Бутонът на PayPal не можа да се зареди. Обновете страницата и опитайте отново." },
+    hr: { ready: "Sigurnu uplatu obrađuje PayPal.", error: "PayPal gumb nije moguće učitati. Osvježite stranicu i pokušajte ponovno." },
+    en: { ready: "Secure checkout powered by PayPal.", error: "The PayPal button could not load. Please refresh the page and try again." },
+    fr: { ready: "Le paiement sécurisé est traité par PayPal.", error: "Le bouton PayPal n’a pas pu être chargé. Actualisez la page et réessayez." },
+    de: { ready: "Die sichere Zahlungsabwicklung erfolgt über PayPal.", error: "Der PayPal-Button konnte nicht geladen werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut." },
+    hi: { ready: "सुरक्षित भुगतान PayPal के माध्यम से किया जाता है।", error: "PayPal बटन लोड नहीं हो सका। कृपया पृष्ठ रीफ़्रेश करके फिर से प्रयास करें।" },
+    hu: { ready: "A biztonságos fizetést a PayPal dolgozza fel.", error: "A PayPal-gomb nem tölthető be. Frissítse az oldalt, majd próbálja újra." },
+    it: { ready: "Il pagamento sicuro viene elaborato tramite PayPal.", error: "Impossibile caricare il pulsante PayPal. Aggiorna la pagina e riprova." },
+    kn: { ready: "ಸುರಕ್ಷಿತ ಪಾವತಿಯನ್ನು PayPal ಮೂಲಕ ಸಂಸ್ಕರಿಸಲಾಗುತ್ತದೆ.", error: "PayPal ಬಟನ್ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಪುಟವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ." },
+    ko: { ready: "안전한 결제는 PayPal을 통해 처리됩니다.", error: "PayPal 버튼을 불러오지 못했습니다. 페이지를 새로고침한 후 다시 시도해 주세요." },
+    lt: { ready: "Saugų mokėjimą apdoroja „PayPal“.", error: "„PayPal“ mygtuko nepavyko įkelti. Atnaujinkite puslapį ir bandykite dar kartą." },
+    ml: { ready: "സുരക്ഷിതമായ പേയ്‌മെന്റ് PayPal വഴി നടത്തപ്പെടുന്നു.", error: "PayPal ബട്ടൺ ലോഡ് ചെയ്യാനായില്ല. പേജ് പുതുക്കി വീണ്ടും ശ്രമിക്കുക." },
+    pl: { ready: "Bezpieczna płatność jest obsługiwana przez PayPal.", error: "Nie udało się załadować przycisku PayPal. Odśwież stronę i spróbuj ponownie." },
+    pt: { ready: "O pagamento seguro é processado pelo PayPal.", error: "Não foi possível carregar o botão do PayPal. Atualize a página e tente novamente." },
+    ro: { ready: "Plata securizată este procesată prin PayPal.", error: "Butonul PayPal nu a putut fi încărcat. Reîmprospătați pagina și încercați din nou." },
+    ru: { ready: "Безопасная оплата обрабатывается через PayPal.", error: "Не удалось загрузить кнопку PayPal. Обновите страницу и попробуйте ещё раз." },
+    es: { ready: "El pago seguro se procesa a través de PayPal.", error: "No se pudo cargar el botón de PayPal. Actualice la página e inténtelo de nuevo." },
+    ta: { ready: "பாதுகாப்பான நன்கொடைப் பரிவர்த்தனையை PayPal கையாளுகிறது.", error: "PayPal பொத்தானை ஏற்ற முடியவில்லை. பக்கத்தைப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்." },
+    te: { ready: "సురక్షిత చెల్లింపును PayPal ప్రాసెస్ చేస్తుంది.", error: "PayPal బటన్‌ను లోడ్ చేయలేకపోయాము. పేజీని రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి." },
+    uk: { ready: "Безпечний платіж обробляється через PayPal.", error: "Не вдалося завантажити кнопку PayPal. Оновіть сторінку та спробуйте ще раз." }
+  };
+
+  if (paypalContainer) {
+    const paypalCopy = paypalMessages[currentLang] || paypalMessages.en;
+    if (paypalHint) paypalHint.textContent = paypalCopy.ready;
+
+    const showPaypalLoadError = () => {
+      paypalContainer.dataset.paypalState = "error";
+      if (paypalHint) paypalHint.textContent = paypalCopy.error;
+    };
+
+    const renderPaypalHostedButton = () => {
+      if (paypalContainer.dataset.paypalState === "rendering" || paypalContainer.dataset.paypalState === "rendered") return;
+      if (!window.paypal || typeof window.paypal.HostedButtons !== "function") {
+        showPaypalLoadError();
+        return;
+      }
+      paypalContainer.dataset.paypalState = "rendering";
+      try {
+        const renderResult = window.paypal.HostedButtons({
+          hostedButtonId: PAYPAL_HOSTED_BUTTON_ID
+        }).render(`#${paypalContainerId}`);
+        Promise.resolve(renderResult).then(() => {
+          paypalContainer.dataset.paypalState = "rendered";
+        }).catch((error) => {
+          console.error("PayPal Hosted Button render failed:", error);
+          showPaypalLoadError();
+        });
+      } catch (error) {
+        console.error("PayPal Hosted Button initialization failed:", error);
+        showPaypalLoadError();
+      }
+    };
+
+    if (window.paypal && typeof window.paypal.HostedButtons === "function") {
+      renderPaypalHostedButton();
     } else {
-      paypalLink.addEventListener("click", (event) => {
-        event.preventDefault();
-        showToast(document.documentElement.lang === "ta" ? "script.js கோப்பில் PayPal இணைப்பைச் சேர்க்கவும்." : "Add the PayPal URL in script.js first.");
-      });
+      const sdkScript = document.createElement("script");
+      sdkScript.src = PAYPAL_SDK_URL;
+      sdkScript.async = true;
+      sdkScript.dataset.paypalHostedButtonsSdk = "true";
+      sdkScript.addEventListener("load", renderPaypalHostedButton, { once: true });
+      sdkScript.addEventListener("error", showPaypalLoadError, { once: true });
+      document.head.appendChild(sdkScript);
     }
   }
 

@@ -200,6 +200,9 @@ img { display: block; max-width: 100%; }
 .contact-email, .paypal-link { display: inline-flex; align-items: center; gap: 8px; color: #6d5400; font-size: 14px; font-weight: 900; text-decoration: none; overflow-wrap: anywhere; }
 .contact-email:hover { text-decoration: underline; }
 .donation-card { border-color: #e5d9a2; background: linear-gradient(145deg, #fffefa, #fcf8e9); }
+.paypal-hosted-button { width: 100%; max-width: 320px; min-height: 46px; margin-top: 14px; }
+.paypal-hosted-button iframe { max-width: 100%; }
+.paypal-note { display: block; margin-top: 9px; color: #777780; font-size: 11px; line-height: 1.5; }
 .paypal-link.is-unconfigured { opacity: .7; cursor: not-allowed; }
 .paypal-link > span:last-child { font-size: 17px; }
 .contact-card small { display: block; margin-top: 7px; color: #8a8991; font-size: 11px; }
