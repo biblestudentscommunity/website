@@ -72,3 +72,14 @@ LATEST UPDATE
 - The chooser does not reopen while the visitor navigates between language pages in the same tab.
 - Language names in the selectors use a normal hyphen separator.
 - The PayPal Hosted Button remains embedded using the supplied client ID and Hosted Button ID. Test the live checkout after deploying to HTTPS.
+
+
+COMMUNITY COORDINATION SECTION
+- Every language page includes a prominent explanation of the relationship with Nithra Matrimony.
+- Nithra Matrimony is identified as the provider and operator of the matrimonial app and service.
+- Bible Students Community's role is described as community guidance, suggestions, coordination and follow-up that helped secure the dedicated “Bible Student” category.
+- Future improvement requests can be sent to biblestudentscommunity@gmail.com.
+- The page explains the community's longer-term hope to develop an independent matrimonial service for Bible Students.
+- The community section does not mention donations. Donation information remains confined to the separate donation card.
+- The donation-purpose wording has been updated to describe community information, guidance, coordination and the long-term future service goal, rather than implying that the current Nithra service is operated by Bible Students Community.
+- The footer disclaimer now clearly distinguishes the community information site from Nithra's app and service without incorrectly denying the coordination described above.
