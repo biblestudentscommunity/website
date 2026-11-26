@@ -83,3 +83,19 @@ COMMUNITY COORDINATION SECTION
 - The community section does not mention donations. Donation information remains confined to the separate donation card.
 - The donation-purpose wording has been updated to describe community information, guidance, coordination and the long-term future service goal, rather than implying that the current Nithra service is operated by Bible Students Community.
 - The footer disclaimer now clearly distinguishes the community information site from Nithra's app and service without incorrectly denying the coordination described above.
+
+READABILITY UPDATE
+------------------
+The shared stylesheet now uses larger, more readable text sizes across all 21
+language pages. Paragraphs, registration instructions, coordination information,
+donation details, contact information, captions, navigation and footer text have
+been increased. Mobile typography and line spacing have also been improved while
+preserving the existing visual design and responsive layout.
+
+RESPONSIVE LAYOUT UPDATE
+------------------------
+This edition includes a responsive layout pass across all 21 language pages.
+Long translated headings are constrained to their own columns, multi-column
+sections collapse earlier on tablets, mobile navigation and image galleries
+adapt to narrow screens, and donation/payment embeds are constrained to the
+available card width. The content and language-specific pages are unchanged.
