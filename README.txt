@@ -99,3 +99,8 @@ Long translated headings are constrained to their own columns, multi-column
 sections collapse earlier on tablets, mobile navigation and image galleries
 adapt to narrow screens, and donation/payment embeds are constrained to the
 available card width. The content and language-specific pages are unchanged.
+
+GOOGLE TAG MANAGER
+------------------
+Google Tag Manager container GTM-WXSTRJF2 is installed in the <head> of all 21 published language pages.
+The provided Google tag/dataLayer initialization is included once per page.
